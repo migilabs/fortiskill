@@ -58,7 +58,7 @@ meldet das fehlende Feld deshalb als (erwartete) Warnung.
 | Skill | Zweck |
 |---|---|
 | [`fortinet-engineer`](skills/fortinet-engineer/) | Senior-Level Fortinet-Engineering über das ganze Portfolio: Solution Architecture, Presales, Implementation, Troubleshooting, Automation, Sizing/Licensing, OT/ICS. Erzwingt Verifikation gegen docs.fortinet.com und explizite Confidence-Tags statt halluzinierter CLI-Befehle, SKUs und Durchsatzzahlen. |
-| [`fortinet-pptx`](skills/fortinet-pptx/) | PowerPoint-Decks auf dem offiziellen Fortinet 16:9-Template im modernen Gradient-House-Style (Gradient-Cards, Icon-Badges, Soft Shadows), Icons von icons.fortinet.com, plus portabler QA-Renderer. Kundendecks mit Kundenlogo, Discovery-Decks mit Unternehmensrecherche und Pain Points, Varianten mit klarer Empfehlung. |
+| [`fortinet-pptx`](skills/fortinet-pptx/) | PowerPoint-Decks auf dem offiziellen Fortinet 16:9-Template im modernen Gradient-House-Style (Gradient-Cards, Icon-Badges, Soft Shadows), Icons von icons.fortinet.com, plus portabler QA-Renderer. Kundendecks mit Kundenlogo, Discovery-Decks mit Unternehmensrecherche und Pain Points, Varianten mit klarer Empfehlung. Architektur-, Topologie- und Traffic-Flow-Diagramme im Architektur-Stil (Zonen-Rahmen, Halo-Nodes, Gradient-Produktboxen, Flow-Leisten). |
 | [`fortinet-bom`](skills/fortinet-bom/) | Fortinet Bill of Materials als Excel-Workbook: Engineering-BOM (verifizierte SKUs, Sektionen, Optionsblöcke, Live-Formeln), Kunden-Konfigurator (CAPEX/OPEX/TCO, Szenario-Dropdowns) und SFDC Quote-Lines-Import-CSV. Preise kommen ausschliesslich aus einer offiziellen Fortinet-Preisliste — nie geraten. |
 | [`fortinet-kb-article`](skills/fortinet-kb-article/) | Fortinet Community Knowledge-Base-Artikel im offiziellen KCS-Stil, als editor-fertiges HTML. Erzwingt Verifikation jeder technischen Aussage gegen docs.fortinet.com/community.fortinet.com, den strikten Style Guide (keine Pronomen, keine Überschriften, 'select' statt 'click', RFC-5737-Beispielwerte) und liefert direkt einfügbares HTML aus den Community-Editor-Templates. |
 | [`faz-log-forge`](skills/faz-log-forge/) | Synthetische, FortiOS-native FortiGate-Logs für FortiAnalyzer-Demos/PoCs (Assets, IoT/OT, Traffic, VoIP, Security Events, Security-Rating-Stream), inkl. Verifikations-Script gegen echte FortiOS 7.6/8.0-Logformate. |
@@ -106,6 +106,17 @@ ergänzt die Fortinet-spezifischen Inputs:
   Pain Points als Hypothesen (Research-Brief mit Quellen im Chat); Lösungs- und
   Angebotsdecks mit mehreren Varianten zeigen genau eine empfohlene Option, die
   übrigen als optional auf einer Seite (`option_cards` / `option_split`).
+- `references/architecture-diagrams.md` — der Architektur-Stil für alle Architektur-,
+  Topologie- und Traffic-Flow-Diagramme: weisse Zonen-Rahmen mit Akzent-Outline und
+  weichem Schatten, Halo-Nodes für alles, was kein Fortinet-Produkt ist, vertikale
+  Gradient-Produktboxen als einzige gesättigte Elemente (FortiGate als Blickfang),
+  beschriftete Blockpfeile, nummerierte Schritte und Flow-Leisten, die den Pfad Hop
+  für Hop wiederholen. Enthält die Kompositionsregeln, Farbsemantik, sechs
+  Layout-Rezepte, den eingebetteten Helper `ftnt_arch.py` (`ArchDeck`, baut auf
+  `ModernDeck` auf) und ein getestetes Beispiel. Native Cloud-Services dürfen in
+  Diagrammen das offizielle, unveränderte Architektur-Icon des Providers tragen
+  (Datei vom User oder von der offiziellen Icon-Seite des Providers); Fortinet-Produkte
+  immer mit dem Fortinet-Icon. Die Provider-Icon-Sets liegen nicht im Repo.
 
 **Voraussetzungen**: `pip install python-pptx cairosvg` für den Build und die
 Icon-Rasterisierung; für das QA-Rendering LibreOffice (inkl. Impress) sowie
@@ -258,7 +269,7 @@ skills/
 ├── fortinet-pptx/
 │   ├── SKILL.md                # House Style + eingebettete Helper-Libraries
 │   ├── assets/                 # Offizielles Fortinet-Template (16:9 Light)
-│   ├── references/brand-spec.md
+│   ├── references/             # brand-spec.md, customer-decks.md, architecture-diagrams.md (inkl. ftnt_arch.py)
 │   └── scripts/render_slides.py
 ├── fortinet-bom/
 │   ├── SKILL.md

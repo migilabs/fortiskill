@@ -45,8 +45,10 @@ Five independent skills under `skills/`, each a self-contained folder with
 - `skills/fortinet-pptx/` — Fortinet-branded PowerPoint decks in the modern
   gradient house style. Has the real Fortinet 16:9 template (`assets/`), a brand
   spec, `references/customer-decks.md` (presenter line, customer logo, discovery
-  research, options with one recommendation), the `ftnt_deck.py` / `ftnt_modern.py`
-  helpers embedded in `SKILL.md`, and
+  research, options with one recommendation), `references/architecture-diagrams.md`
+  (the architecture style for all architecture, topology and traffic-flow diagrams,
+  with the `ftnt_arch.py` / `ArchDeck` helper embedded as a code block), the
+  `ftnt_deck.py` / `ftnt_modern.py` helpers embedded in `SKILL.md`, and
   `scripts/render_slides.py` for visual QA (needs `soffice`; falls back
   `pdftoppm` → PyMuPDF).
 - `skills/fortinet-bom/` — Fortinet BOM/quote Excel workbooks. Has
@@ -104,6 +106,13 @@ other build, lint, or test suite.
   source file — if Fortinet refreshes their CI/CD, replace it, sanitize it with
   `scripts/sanitize_office.py`, and re-diff `references/brand-spec.md` against slide 1
   of the new template.
+- The `fortinet-pptx` helpers are code blocks, not files (`ftnt_deck.py` and
+  `ftnt_modern.py` in `SKILL.md`, `ftnt_arch.py` in
+  `references/architecture-diagrams.md`). After editing one, extract the blocks to a
+  scratch directory, build both worked examples and check `lint`, the pptx skill's
+  `validate.py --original <template>` and the rendered slides. Keep the first Python
+  block of the reference file the helper and the second the worked example. Provider
+  icon sets (AWS, Azure, Google Cloud) and third-party decks are never committed.
 - After changing a script under `scripts/`, run it directly to sanity-check
   (e.g. `python3 skills/fortinet-bom/scripts/pricelist_lookup.py --help`),
   `python3 scripts/validate_plugin.py` and `python3 scripts/compliance_scan.py`.
