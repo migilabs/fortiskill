@@ -1,6 +1,6 @@
 ---
 name: "fortinet-pptx"
-description: "Build, edit or review Fortinet PowerPoint decks in the modern gradient house style on the official FTNT template, icons from icons.fortinet.com. Use for any Fortinet deck, slides or presentation request, including customer decks (customer logo on the title slide), discovery call decks (company research and pain points) and solution or offer decks with several options (one recommended option, the others optional)."
+description: "Build, edit or review Fortinet PowerPoint decks in the modern gradient house style on the official FTNT template, icons from icons.fortinet.com. Use for any Fortinet deck, slides or presentation request, including customer decks (customer logo on the title slide), discovery call decks (company research and pain points) and solution or offer decks with several options (one recommended option, the others optional). Also use for any Fortinet architecture, topology, network or traffic-flow diagram (Architekturzeichnung, Netzwerkdiagramm), drawn as slides in the architecture style: zone frames, halo nodes, gradient product boxes, flow strips."
 ---
 
 # Fortinet PPTX
@@ -19,11 +19,16 @@ design language of Fortinet's current corporate decks:
 - **icon badges**: white circles with an accent ring and a soft shadow, sitting on the top edge of a card,
 - **soft drop shadows** instead of grey 1 pt borders on white cards,
 - blue gradient table headers, gradient chevrons,
-- architecture diagrams built from gradient boxes with the coloured icon in a white badge.
+- **architecture diagrams in the architecture style**: white zone frames with an accent outline and
+  a large soft shadow, round halo nodes for everything that is not a Fortinet product, vertical
+  gradient product boxes for the Fortinet control points, labelled block arrows, numbered steps and
+  flow strips (`references/architecture-diagrams.md`).
 
 Everything is built with the `ModernDeck` class (ftnt_modern.py) on top of the classic helper
-library (ftnt_deck.py). The classic flat style (`FortiDeck` alone, 1 pt borders, no gradients) is
-used only when the user explicitly asks for it. When the user connects a folder with current
+library (ftnt_deck.py). Decks that contain an architecture, topology or traffic-flow diagram are
+built with `ArchDeck` (ftnt_arch.py, a subclass of `ModernDeck` that adds the diagram vocabulary;
+its code is in `references/architecture-diagrams.md`). The classic flat style (`FortiDeck` alone,
+1 pt borders, no gradients) is used only when the user explicitly asks for it. When the user connects a folder with current
 Fortinet corporate decks, render a few of their slides once and compare your output against them.
 
 Three deck types carry extra rules (details in `references/customer-decks.md`): every **customer
@@ -38,6 +43,9 @@ one page. On every title slide the presenter line reads `Vorname Name - Systems 
    and grid motif). The values you need most are repeated in this file, so the skill also works
    when that reference is missing. For a customer, discovery or option deck also read
    `references/customer-decks.md` (logo sourcing, research procedure, pain point and option rules).
+   **For any architecture, topology, network or traffic-flow diagram read
+   `references/architecture-diagrams.md` before drawing** (the grammar, the composition rules, the
+   `ArchDeck` helper and a worked example). This also holds when the user asks for one diagram only.
 2. The base file for every deck is the bundled template `assets/FTNT_PPT_16x9_Light_Template.pptx`.
    If the asset is missing, look for the FTNT 16x9 light template in the user's connected folders
    or ask for it. Never build a "Fortinet" deck on a blank python-pptx or pptxgenjs presentation.
@@ -48,7 +56,9 @@ one page. On every title slide the presenter line reads `Vorname Name - Systems 
 4. The build path is python-pptx with the two helper files at the end of this file. Write the first
    code block to `ftnt_deck.py` and the second to `ftnt_modern.py` in your working directory once
    per session (extract them from this SKILL.md with a short script rather than re-typing), then
-   `from ftnt_modern import *` and `d = ModernDeck(template, icon_cache="icon_cache")`.
+   `from ftnt_modern import *` and `d = ModernDeck(template, icon_cache="icon_cache")`. When the
+   deck has a diagram, also write the first code block of `references/architecture-diagrams.md` to
+   `ftnt_arch.py`, then `from ftnt_arch import *` and `d = ArchDeck(template, icon_cache="icon_cache")`.
    `pip install cairosvg --break-system-packages` is needed once for icon rasterisation.
 
 ## Hard rules (a deck that breaks one of these is wrong, however pretty)
@@ -63,7 +73,15 @@ one page. On every title slide the presenter line reads `Vorname Name - Systems 
 - Icons come from icons.fortinet.com only (procedure below). No emoji, no react-icons, no drawn
   substitutes, no screenshots of icons, no recolouring of the SVGs. On gradient fills the coloured
   icon goes into a white badge (`wbadge`, `badge`); the `-white` line variants are too faint on
-  gradients and are only used on flat dark surfaces.
+  gradients and are only used on flat dark surfaces. One exception, in architecture diagrams only: a
+  native cloud service may be shown with the provider's official architecture icon, unchanged, from
+  a file the user supplies or from the provider's own icon page (rules in
+  `references/architecture-diagrams.md`). Fortinet products always use the Fortinet icon.
+- Architecture, topology and traffic-flow diagrams are drawn in the architecture style with
+  `ArchDeck` (`references/architecture-diagrams.md`): zone frames, halo nodes, product boxes, cards,
+  links and block arrows, flow strips. Native editable shapes only; never a pasted picture or a
+  screenshot of a diagram, never freehand boxes and lines outside the helpers, never the older flat
+  diagram look. The Fortinet control points are the only saturated elements of a diagram.
 - No takeaway band: no full-width dark (or white) pill or bar with a catch line at the bottom of a
   content slide. The message of the slide is the title, the explanation the subtitle. `lint` flags
   such bars; remove them when editing older decks that still have one.
@@ -71,9 +89,13 @@ one page. On every title slide the presenter line reads `Vorname Name - Systems 
 - Gradients: two-stop linear only, from an accent to its own darker stop (`DARK[accent]`), never two
   different accents in one gradient, never rainbow or radial. Angle 70 degrees (`ang=4200000`) for
   cards and boxes, 0 degrees for pills, chevrons and arrows, 90 degrees for tint panels and
-  thin bars. The helpers do this; do not hand-roll gradients.
+  thin bars. In architecture diagrams the product boxes run top to bottom (90 degrees) from the
+  lighter stop of the accent (`LITE[accent]`) to `DARK[accent]`. The helpers do this; do not
+  hand-roll gradients.
 - Shadows: only the soft drop shadows of the helpers (card 0.25 in blur, 0.08 in down, 22 % black;
-  badge 0.17 in / 0.04 in / 30 %; table row labels 0.08 in / 0.02 in / 18 %). No 3D, bevel, glow, reflection or outer glow.
+  badge 0.17 in / 0.04 in / 30 %; table row labels 0.08 in / 0.02 in / 18 %; architecture diagrams
+  0.32 in / 0.12 in / 22 % on zones, product boxes, cards and flow strips). No 3D, bevel, glow,
+  reflection or outer glow.
 - Punctuation: no em dashes, no en dashes as separators, no middle dots. Use commas, colons,
   slashes, "to" / "bis" for ranges and a spaced hyphen only if nothing else works (and in the
   presenter line of the title slide, where it is required). English decks use
@@ -147,7 +169,9 @@ Procedure (all wrapped in `IconLibrary` in the helper library):
 Default icon style is dark grey line art with silver and red accents; it sits on white cards, on
 tinted panels and inside white badges. On gradient fills the coloured icon always goes into a white
 badge (`wbadge` without ring inside diagram boxes, `badge` with an accent ring on card edges); the
-white variants are only for flat `INK` surfaces.
+white variants are only for flat `INK` surfaces. Icon IDs for the generic building blocks of
+architecture diagrams (transit hub, VPC, load balancer, internet) and the rules for official
+provider icons are in `references/architecture-diagrams.md`.
 
 IDs that proved right in the reference deck (a starting vocabulary, not a limit): devices `PLC`,
 `HMI`, `Robotic-Arm`, `Robotics`, `Industrial-Control`, `Security-Camera`, `Wireless-Thermostat`,
@@ -190,9 +214,9 @@ steps under about 36.
 A typical content slide reads top to bottom: title (28 pt bold), optional subtitle (18 pt grey), one
 row of gradient cards or one diagram, optionally a row of white tiles. The one message of the slide is in the title (and
 explained in the subtitle), never in a separate bar: **no takeaway band, no dark or white
-full-width pill with a catch line at the bottom of the slide.** Architecture slides may end with a
-legend row. The cards use the height the band used to take (pattern heights below already include
-it), so no empty strip is left above the footer. The slide is full but never crowded: three to five
+full-width pill with a catch line at the bottom of the slide.** Architecture slides may end with
+flow strips or a legend row. The cards use the height the band used to take (pattern heights below
+already include it), so no empty strip is left above the footer. The slide is full but never crowded: three to five
 columns, two to three rows.
 
 ### Type scale (Arial, sizes in pt)
@@ -208,6 +232,7 @@ columns, two to three rows.
 | Bullets in the white inner panel | 10.5 to 12 regular | black, square bullet in the accent |
 | Body in tiles, table header | 10 to 10.5 regular / 10.5 bold | 464646 / white |
 | Secondary text, table cells, diagram sub lines | 8.5 to 9.5 regular | 464646, tint text or `TINT[accent]` on gradient |
+| Architecture diagrams: zone name / product box / node / card / hop chip | 12 bold / 11 to 13 bold with 9 / 10.5 bold with 9 / 11.5 bold with 9.5 / 9.5 bold with 8.5 | accent text on white zones, white on product boxes, black names with 464646 sub lines elsewhere |
 | Kickers (`STEP 1`, `ERGEBNIS`, `MICROSOFT AZURE, VIRTUAL WAN`) | 7.5 to 9 bold, upper case | accent or tint text |
 | Tracker chevrons, pills | 7 bold | white (inactive: 75787B on DADDE2) |
 | Footnote / source line (only when sources are explicitly requested) | 7.5 regular | 7F7F7F |
@@ -221,7 +246,7 @@ Bullets are the small square `▪` (U+25AA) in the card's accent colour, `marL 1
 |---|---|
 | Accents, in this order for columns and steps | Secure Red `DA291C`, Cloud Blue `307FE2`, SASE Purple `9063CD`, SecOps Teal `2CCCD3`, FortiGuard Green `3CB17E`; Connectivity Yellow `FFB900` and OT Grey `75787B` for special cases and neutral |
 | Gradient dark stops (`DARK`) | red `9D1E14`, blue `185AAD`, purple `6535A6`, teal `209398`, green `2B7F5B`, yellow `B88500`, grey `545659`, INK `3A3A3A` to `1E1E1E` |
-| Tints (zone panels, value chips, note boxes) | red `F8D4D2`, blue `D6E5F9`, purple `E9E0F5`, yellow `FFF1CC`, teal `D5F5F6`, green `D8EFE5`; as panels they run top to bottom into `LIGHT_END` (a lighter tint) |
+| Tints (group panels, value chips, note boxes) | red `F8D4D2`, blue `D6E5F9`, purple `E9E0F5`, yellow `FFF1CC`, teal `D5F5F6`, green `D8EFE5`; as panels they run top to bottom into `LIGHT_END` (a lighter tint) |
 | Text on tints | red `DA291C` bold, blue `1F5FB0`, purple `6B46A8`, yellow `7A5A00`, teal `0E7C82`, green `2A8C62`, neutral `464646` |
 | Text on gradients | white titles, `TINT[accent]` sub lines; on yellow always INK |
 | Accent text on dark surfaces (quote panel, dark panel) | red `FF6A5E`, blue `7FB2F5`, green `6FD3A8`, purple `C9B3F0`, teal `7FE3E8`, yellow `FFD35C` |
@@ -233,15 +258,18 @@ Surface rules (the helpers apply them automatically through `ModernDeck.rounded`
 - A white card with an accent border keeps the border (use it for diagram boxes that must be
   colour-coded but stay light, for example destinations such as "Internet und SaaS").
 - `LIGHT` (F0F0F0) is never a fill: it is the slide background and becomes invisible. Use WHITE.
-- Tint panels (zone backgrounds like "MICROSOFT AZURE, VIRTUAL WAN") get a vertical tint gradient,
-  no shadow, and an 8 pt bold upper-case kicker in the tint text colour at the top left.
+- Tint panels (group backgrounds outside diagrams) get a vertical tint gradient, no shadow, and an
+  8 pt bold upper-case kicker in the tint text colour at the top left. In architecture diagrams a
+  zone is a white frame with an accent outline (`zone`), tinted only for the untrusted or trusted side.
 - Small chips (under 0.55 in high) get no shadow except table row labels (light shadow).
 
 Colour semantics in architecture and offer decks (keep them consistent on every slide): blue =
-cloud, Azure and cloud hubs; red = FortiGate appliances (sites, data-centre hubs); purple =
-FortiSASE; teal = management and logging (FortiManager, FortiAnalyzer); green = FortiGuard /
-internet breakout; yellow = special or separate scope (e.g. a regional partner offer) with dark
-text; grey = underlay and neutral.
+cloud regions, providers and their networks; red = FortiGate and every other inspection point, the
+inspected traffic path, the untrusted side and threats; purple = FortiSASE, transit hubs and
+overlays (SD-WAN, IPsec); teal = management and logging (FortiManager, FortiAnalyzer); green =
+trusted side, allowed traffic, FortiGuard / internet breakout; yellow = special or separate scope
+(e.g. a regional partner offer) with dark text; grey = corporate and on-prem places, underlay and
+neutral.
 
 ### Pattern catalogue (helper call in brackets)
 
@@ -285,17 +313,22 @@ text; grey = underlay and neutral.
     2.85 to 2.95 in card or the text runs out of the card. Optionally a row of white result boxes
     under the cards (inset gradient bar, kicker `ERGEBNIS` / `OUTCOME`, 11 pt bold text). Use for
     next steps, PoC tracks, engagement models.
-14. **Architecture building blocks** (`gbox`, `wbadge`, tint zone panels, `line`, `chip`): tint zone
-    panels for clouds and platforms; gradient boxes with the coloured icon in a white badge, white
-    title and tinted sub line (`gbox`, several badges for combined products); white chips inside a
-    box for sub-elements (PROD / DEV vNET, SIA / SPA / ZTNA); white shadowed boxes for users and
-    external destinations. Draw all lines first, then the boxes, and check that no vertical line
-    runs behind a box it does not belong to (compare the line x with every box span in that row).
-    Solid 2.25 pt lines for overlays, dashed purple for SASE private access, a legend row with line
-    samples at the bottom.
-15. **Site or device blueprint**: destinations on top (white boxes with accent border), underlay
-    chips (grey gradient), the device as a gradient box with a white badge and the key specs,
-    LAN box with icons at the bottom, an icon-tile stack on the right with the four key functions.
+14. **Architecture diagrams in the architecture style** (`ArchDeck`: `zone`, `node`, `hub`, `pbox`,
+    `gbox`, `card`, `tbox`, `lane`, `tags`, `status`, `link`, `path`, `barrow`, `step`, `flow_strip`,
+    `legend`; full grammar, rules and recipes in `references/architecture-diagrams.md`): two to four
+    white zone frames with an accent outline across the full width; halo nodes (icon in a white
+    ringed disc on a light halo) for users, sites, workloads and native cloud services; one vertical
+    gradient product box per Fortinet control point, the only saturated elements; white cards for
+    destinations and management products; thin silver links for attachment, accent arrows for
+    traffic, labelled gradient block arrows in the gaps between zones; numbered step badges on the
+    path and a flow strip below that repeats the path hop by hop. Six recipes: overview left to
+    right, traffic path with steps, hub and spoke, control point with its functions, levels and
+    lanes, nested zones. Call order: zones any time (they go to the back), then links, then nodes,
+    boxes and cards.
+15. **Site or device blueprint** (same vocabulary): the site as a zone, destinations as cards on
+    top or on the right, underlay links as `tags` or nodes (grey), the device as a product box
+    (`pbox`) with its key functions as pills, LAN segments as `tbox` or `lane` rows with device
+    nodes, a card column on the right with the four key functions.
 16. **Timeline / Gantt**: label column (3.5 in) plus weekly columns; gradient phase chevrons above
     the weeks in the tracker colours, dark gradient week header chips, WHITE cells, gradient bars
     with short 8.5 pt labels, grey dots for recurring meetings, the start condition in the subtitle.
@@ -358,7 +391,8 @@ Gantt, roles with gradient card vs. gradient panel, open points as icon tiles), 
    impact, Fortinet angle, question, confidence) before the storyline. Write a storyline table:
    slide, layout, pattern, message, icons, source (the source column is for your own verification
    and the chat reply, it never goes into the deck).
-3. Write `ftnt_deck.py` and `ftnt_modern.py` from the two code blocks below,
+3. Write `ftnt_deck.py` and `ftnt_modern.py` from the two code blocks below (and `ftnt_arch.py`
+   from `references/architecture-diagrams.md` when the deck has a diagram),
    `pip install cairosvg --break-system-packages`, create the icon library through
    `ModernDeck(...).icons`, search and shortlist the icon IDs, render the icon contact sheet and
    look at it.
@@ -372,8 +406,9 @@ Gantt, roles with gradient card vs. gradient panel, open points as icon tiles), 
    skill's `validate.py --original <template>`, `render_slides.py` to JPEGs, and look at every
    slide (contact sheets of four at 110 dpi). Fix text that spills out of its box or its white
    panel, lines that run behind boxes, faint icons on gradients, white text on yellow, empty half
-   slides. Re-render and look again. LibreOffice renders
-   the gradients and shadows faithfully.
+   slides. Diagram slides also get the QA list of `references/architecture-diagrams.md` (control
+   point is the eye-catcher, no line through a label, step numbers match the flow strip). Re-render
+   and look again. LibreOffice renders the gradients and shadows faithfully.
 6. Deliver the .pptx (and write it to the connected folder when there is one), state the caveats
    that also live in the notes, list the sources in the chat reply (not in the deck), and keep the
    build script and icon cache for the next iteration. Discovery decks: the research brief (snapshot,
@@ -389,6 +424,9 @@ Gantt, roles with gradient card vs. gradient panel, open points as icon tiles), 
   or more. Shorten a bullet before shrinking the type.
 - In diagrams, a line drawn before a box disappears behind it: move the box, not the line, until
   every vertical line has a free corridor.
+- Diagrams in the older flat look (tint zone panel, rows of `gbox`, thin lines) were replaced by the
+  architecture style: white zone frames, halo nodes, one saturated product box per control point,
+  labelled block arrows and a flow strip. More lessons for diagrams are in the reference file.
 - Yellow gradients and yellow circles carry INK text, never white.
 - Subtitles longer than about 90 characters wrap into the content area; shorten them.
 - Title slide subtitle: two lines at most, the topic (optionally ", month year") and
@@ -412,8 +450,15 @@ Gantt, roles with gradient card vs. gradient panel, open points as icon tiles), 
   the neighbouring slides, add the slide in place with the helpers and keep the user's edits.
 - "Review this deck": run `lint`, render, and report against the hard rules and the QA checklist.
 - "Make it more modern" or "like the Fortinet sales decks" on a classic-style deck: rebuild with
-  `ModernDeck` from the same build script (swap the import and the class, then fix the diagram
-  slides: gradient boxes with `gbox`, badges with `wbadge`), save as a new version beside the old one.
+  `ModernDeck` from the same build script (swap the import and the class, then rebuild the diagram
+  slides in the architecture style with `ArchDeck`), save as a new version beside the old one.
+- "Zeichne die Architektur" / "architecture diagram" / "Netzwerkdiagramm" / "traffic flow for X",
+  with or without a deck: read `references/architecture-diagrams.md`, pick the closest of its six
+  recipes, build with `ArchDeck`, render and look at it. One diagram on its own is a one-slide deck
+  on `Title Subtitle`; also give the rendered PNG when an image is asked for.
+- "Redraw this diagram in the Fortinet style" (a Visio export, screenshot, sketch or a slide from
+  another deck): read what it shows, map every object to a zone, node, product box or card, and
+  rebuild it natively in the architecture style. Never paste the original picture.
 - "Change content X" after delivery (e.g. a quantity or a design decision such as "no HA at the
   sites"): change it in every slide and in the speaker notes (search the build script and the
   rendered text for all mentions), rebuild, and save the next version file.
@@ -431,8 +476,12 @@ Gantt, roles with gradient card vs. gradient panel, open points as icon tiles), 
 - Titles all at the same position and size, none wrapped to two lines, none under the tracker.
 - No text leaves its box or its white inner panel; no card or table crosses `BOTTOM`; margins
   identical on every slide.
-- Every icon is a Fortinet library icon, means what the label says, sits in a white badge on
-  gradients, is not pixelated or stretched (always square, 512 px source).
+- Every icon is a Fortinet library icon (or, for a native cloud service in an architecture
+  diagram, the provider's official icon, unchanged), means what the label says, sits in a white
+  badge on gradients, is not pixelated or stretched (always square, 512 px source).
+- Diagrams are in the architecture style: the Fortinet control points are the only saturated
+  elements, no line crosses a label or a zone name, step numbers match the flow strip, colours
+  follow the semantics on every slide.
 - Gradients only accent to its own dark stop; white text on every gradient except yellow (INK);
   no grey borders left on white cards; no LIGHT fills.
 - Accent order, colour semantics and step colours consistent across slides; nothing off-palette
@@ -1052,7 +1101,8 @@ def lint(pptx_path, sources_ok=False, customer=False):
 The modern layer: `grad`, `shadow`, `DARK`, `LIGHT_END` and `ModernDeck` (gradient `rounded`,
 `header_card` with badge and inner panel, `badge`, `wbadge`, `gbox`, blue table
 headers, gradient chevrons and tracker, `option_cards` and `option_split` for options with a
-recommendation). Always build with `ModernDeck`.
+recommendation). Always build with `ModernDeck`, or with its subclass `ArchDeck` (part 3, in
+`references/architecture-diagrams.md`) when the deck has an architecture diagram.
 
 ```python
 """ftnt_modern.py - modern variant of the Fortinet house style.
@@ -1076,6 +1126,8 @@ ACCENTS = set(DARK)
 PALETTE.update(DARK.values())
 PALETTE.update(LIGHT_END.values())
 PALETTE.update([INK_TOP, "7F90A8"])
+# lighter top stops and neutrals of the architecture diagrams (ftnt_arch.py), so lint accepts them
+PALETTE.update(["EE5B50", "5AA0F0", "A985E0", "4FD8DE", "5CC795", "FFD35C", "8F9295", "DDE3EC", "F4F6FA"])
 
 
 def _clear_fill(spPr):
@@ -1428,10 +1480,12 @@ class ModernDeck(FortiDeck):
 
 ### Worked example (tested: renders cleanly, `lint` reports only the `Vorname Name` placeholder, `validate.py` passes)
 
+It uses `ArchDeck`, so it needs all three helper files (`ftnt_arch.py` is the first code block of
+`references/architecture-diagrams.md`).
+
 ```python
-from ftnt_modern import *
-d = ModernDeck("<skill dir>/assets/FTNT_PPT_16x9_Light_Template.pptx", icon_cache="icon_cache")
-I = lambda v: int(v * 914400)
+from ftnt_arch import *            # ArchDeck = ModernDeck plus the diagram vocabulary; a deck without
+d = ArchDeck("<skill dir>/assets/FTNT_PPT_16x9_Light_Template.pptx", icon_cache="icon_cache")   # diagrams can stay on ModernDeck
 STEPS = ["Criteria", "Build", "Test", "Review"]
 
 d.title_slide("Secure SD-WAN and SASE", "Solution proposal and PoC approach, Month Year",
@@ -1467,23 +1521,25 @@ for (x, w), (hdr, c, ic, q, items) in zip(cols(4), [
     d.header_card(s, x, top + I(0.05), w, I(4.4), hdr, c, body=items, icon=ic, icon_size=I(0.9), question=q, bullet_size=11.5)
 d.notes(s, "Four principles behind the design.")
 
-# 2 architecture building blocks: tinted zone panel, gradient boxes with white badges, lines first
-s, top = d.content("Target architecture at a glance")
-zx, zy, zw, zh = LEFT, I(1.32), I(8.9), I(1.72)
-d.rounded(s, zx, zy, zw, zh, TINT[BLUE], None, d.CARD_R)
-d.text(s, zx + I(0.15), zy + I(0.04), I(4), I(0.25), "MICROSOFT AZURE, VIRTUAL WAN", size=8, bold=True, color=TINT_TEXT[BLUE], insets=(0, 0))
-hx = [zx + I(0.2) + i * I(2.93) for i in range(3)]
-for x in hx:                                             # lines before boxes
-    d.line(s, x + I(0.55), zy + I(1.63), x + I(0.55), I(4.72), RED, w=28575)
+# 2 architecture diagram in the architecture style (more recipes in references/architecture-diagrams.md)
+s, top = d.content("Target architecture at a glance", "FortiGate VM hubs in three cloud regions, FortiGate at every site, one management")
+y0, zw, bw = top + I(0.05), I(8.75), I(2.55)
+hx = [LEFT + I(0.25) + i * I(2.85) for i in range(3)]
+cy = d.zone(s, LEFT, y0, zw, I(2.55), "Microsoft Azure, Virtual WAN", BLUE, kicker="cloud")
+for x in hx:                                             # links after the zones, before boxes and nodes
+    d.link(s, x + bw // 2, cy + I(1.5), x + bw // 2, y0 + I(3.05), color=PURPLE, w=FLOW, arrow="both")
 for x, name in zip(hx, ["Region A", "Region B", "Region C"]):
-    d.gbox(s, x, zy + I(0.33), I(2.6), I(1.3), BLUE, "Azure-vWAN", "Hub " + name, "2x FortiGate-VM (NVA)")
-    for j, v in enumerate(["PROD vNET", "DEV vNET"]):
-        d.chip(s, x + I(0.12) + j * I(1.21), zy + I(1.19), I(1.13), I(0.3), v, WHITE, TINT_TEXT[BLUE], size=8)
-for x, reg in zip(hx, ["Region A", "Region B", "Region C"]):
-    d.gbox(s, x, I(4.72), I(2.6), I(1.05), RED, "Branch-Office", f"{reg}: sites", "FortiGate, UTP", isz=I(0.6))
-d.gbox(s, I(9.6), I(1.65), RIGHT - I(9.6), I(0.95), TEAL, ["FortiManager", "FortiAnalyzer"], "Management",
-       "FortiManager, FortiAnalyzer", icons=2, isz=I(0.5))
-d.notes(s, "Architecture overview.")
+    d.pbox(s, x, cy, bw, I(1.45), RED, "FortiGate-VM", "Hub " + name, "2x FortiGate VM in the vWAN hub")
+    d.tags(s, x + I(0.26), cy + I(1.62), ["PROD vNET", "DEV vNET"], BLUE, gap=I(0.2))
+    d.gbox(s, x, y0 + I(3.1), bw, I(0.9), RED, "FortiGate", f"Sites {name}", "FortiGate, SD-WAN", isz=I(0.5))
+mx = LEFT + zw + I(0.25)
+my = d.zone(s, mx, y0, RIGHT - mx, I(4.0), "Management", TEAL)
+for k, (ic, t1, t2) in enumerate([("FortiManager", "FortiManager", "Central policy"), ("FortiAnalyzer", "FortiAnalyzer", "Logs and reports"),
+                                  ("FortiGuard-Labs", "FortiGuard", "Threat intelligence")]):
+    d.card(s, mx + I(0.18), my + I(0.05) + k * I(1.13), RIGHT - mx - I(0.36), I(0.98), ic, t1, t2)
+d.flow_strip(s, y0 + I(4.2), "Site to cloud", "Every region", [("Branch-Office", "Site", "Users, devices"), ("FortiGate", "FortiGate", "SD-WAN", RED),
+             ("Secure-SD-WAN", "Overlay", "IPsec, best path"), ("FortiGate-VM", "FortiGate VM", "Hub", RED), ("Cloud-Workload", "vNET", "PROD or DEV")])
+d.notes(s, "Each region has a hub with two FortiGate VMs, the sites of the region connect to it over SD-WAN. Management is central.")
 
 # 3 chip table with blue gradient header
 s, top = d.content("Scope at a glance", "Quantities per building block")
